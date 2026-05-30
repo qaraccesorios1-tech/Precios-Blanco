@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QAR — ¿Cuánto me cuestan?</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#FAF7FF;
+    --bg2:#F2EEF9;
+    --card:#FFFFFF;
+    --card2:#F5F0FF;
+    --lila:#7C3AED;
+    --lila2:#6D28D9;
+    --lila-lt:#7C3AED;
+    --gold:#C05C00;
+    --goldd:#D97706;
+    --premium:#B8860B;
+    --premiumd:#DAA520;
+    --green:#047857;
+    --green2:#065F46;
+    --white:#1C0A3C;
+    --cream:#2D1B6B;
+    --muted:#7560A0;
+    --border:rgba(124,58,237,0.18);
+    --bronze:#92400E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;padding:24px 16px 60px;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 80% 5%,rgba(167,139,250,0.13) 0%,transparent 50%),radial-gradient(ellipse at 5% 95%,rgba(52,211,153,0.07) 0%,transparent 50%);pointer-events:none;z-index:0;}
+  .wrap{position:relative;z-index:1;max-width:600px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:28px;}
+  .logo-name{font-family:'DM Serif Display',serif;font-size:clamp(36px,9vw,54px);letter-spacing:4px;background:linear-gradient(135deg,var(--lila),#B07D1A);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1;}
+  .logo-sub{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+  .header-line{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--lila),transparent);margin:12px auto 0;}
+
+  .sec-title{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--lila);margin-bottom:12px;display:flex;align-items:center;gap:10px;font-weight:600;}
+  .sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:14px;box-shadow:0 2px 12px rgba(124,58,237,0.07);}
+
+  .input-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+  .input-group label{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .input-group select,.input-group input[type="number"]{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:17px;outline:none;width:100%;-webkit-appearance:none;}
+  .input-group select:focus,.input-group input[type="number"]:focus{border-color:var(--lila);box-shadow:0 0 0 3px rgba(124,58,237,0.12);}
+  .input-group select option{background:#FFFFFF;color:#1C0A3C;}
+
+  /* PRECIO HERO */
+  .precio-hero{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:24px 20px;text-align:center;margin-bottom:14px;position:relative;overflow:hidden;transition:all 0.4s;box-shadow:0 2px 16px rgba(124,58,237,0.08);}
+  .ph-label{font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;transition:color 0.4s;font-weight:600;}
+  .ph-precio{font-family:'DM Serif Display',serif;font-size:clamp(68px,18vw,96px);line-height:1;transition:all 0.4s;filter:drop-shadow(0 0 18px currentColor);}
+  .ph-sub{font-size:15px;color:var(--muted);margin-top:6px;}
+
+  /* NIVEL INDICATOR */
+  .nivel-strip{display:flex;gap:6px;margin-bottom:14px;}
+  .nivel-item{flex:1;padding:10px 6px;border-radius:6px;text-align:center;border:1px solid var(--border);background:var(--card);transition:all 0.3s;cursor:default;}
+  .nivel-item.activo{transform:translateY(-2px);}
+  .ni-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  .ni-precio{font-family:'DM Serif Display',serif;font-size:20px;}
+  .ni-desc{font-size:11px;color:var(--muted);margin-top:2px;}
+
+  /* NIVELES N1/N2 */
+  .niveles-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .nv{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;transition:all 0.3s;box-shadow:0 1px 8px rgba(124,58,237,0.06);}
+  .nv.activo-n{border-color:var(--lila);background:rgba(124,58,237,0.04);}
+  .nv-badge{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  .nv-precio{font-family:'DM Serif Display',serif;font-size:36px;color:var(--lila);}
+  .nv-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+  .nv-condicion{font-size:12px;margin-top:8px;padding:4px 10px;border-radius:12px;display:inline-block;font-weight:600;}
+
+  /* DESCUENTOS */
+  .desc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+  .dc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 8px;text-align:center;transition:all 0.3s;box-shadow:0 1px 6px rgba(124,58,237,0.05);}
+  .dc.activo-d{transform:translateY(-3px);box-shadow:0 8px 24px rgba(4,120,87,0.14);}
+  .dc-desde{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:600;}
+  .dc-monto{font-size:14px;font-weight:600;color:var(--white);margin-bottom:6px;}
+  .dc-pct{font-family:'DM Serif Display',serif;font-size:30px;color:var(--goldd);}
+  .dc-pct-label{font-size:10px;color:var(--muted);margin-bottom:6px;}
+  .dc-precio{font-size:17px;font-weight:600;color:var(--green);}
+  .dc-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+
+  /* DETALLE */
+  .detalle-box{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px rgba(124,58,237,0.07);}
+  .det-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:15px;}
+  .det-row:last-child{border-bottom:none;}
+  .det-label{color:var(--muted);font-weight:500;}
+  .det-val{font-weight:600;color:var(--white);}
+  .det-val.green{color:var(--green);}
+  .det-val.gold{color:var(--goldd);}
+  .det-val.lila{color:var(--lila);}
+
+  /* FALTA BADGE */
+  .falta-box{background:rgba(124,58,237,0.06);border:1px solid rgba(124,58,237,0.2);border-radius:8px;padding:12px 16px;font-size:15px;color:#3B1F6E;line-height:1.6;margin-bottom:14px;display:none;}
+  .falta-box strong{color:var(--lila);}
+  .falta-box.green-box{background:rgba(4,120,87,0.07);border-color:rgba(4,120,87,0.22);}
+  .falta-box.green-box strong{color:var(--green);}
+
+  /* pagas box override */
+  #pagas-box{background:rgba(4,120,87,0.08);border:1px solid rgba(4,120,87,0.28);border-radius:6px;padding:12px 14px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo-name">QAR</div>
+  <div class="logo-sub">¿Cuánto me cuestan?</div>
+  <div class="header-line"></div>
+</header>
+
+<!-- PASO 1 -->
+<div class="sec-title">Elige tu producto</div>
+<div class="card">
+  <div class="input-group">
+    <label>Producto</label>
+    <select id="producto" onchange="actualizar()">
+      <option value="aretes_vip">Aretes VIP</option>
+      <option value="aretes">Aretes</option>
+      <option value="pulseras">Pulseras</option>
+      <option value="pulseras_vip">Pulseras VIP</option>
+      <option value="pulseras_basicas">Pulseras Básicas</option>
+      <option value="juegos">Juegos</option>
+      <option value="juegos_top">Juegos Top</option>
+      <option value="juegos_vip">Juegos VIP</option>
+      <option value="anillos">Anillos</option>
+      <option value="anillos_vip">Anillos VIP</option>
+      <option value="cadenas">Cadenas H&M</option>
+      <option value="tobilleras">Tobilleras</option>
+      <option value="brazaletes_top">Brazaletes Top</option>
+      <option value="letras">Letras</option>
+    </select>
+  </div>
+  <div class="input-group" style="margin-bottom:0">
+    <label>¿Cuánto quieres invertir? (MXN)</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">
+      <input type="number" id="inversion" value="800" min="0" step="100" oninput="actualizar()">
+      <div id="pagas-box">
+        <div style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:4px;font-weight:600">Tú pagas</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:22px;color:var(--green);line-height:1" id="pagas-real">$800</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:3px" id="pagas-desc-label">Sin descuento extra</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRECIO ACTUAL HERO -->
+<div class="precio-hero" id="precio-hero">
+  <div class="ph-label" id="ph-label">Precio por pieza</div>
+  <div class="ph-precio" id="ph-precio">$89</div>
+  <div class="ph-sub" id="ph-sub">por pieza</div>
+</div>
+
+<!-- FALTA BADGE -->
+<div class="falta-box" id="falta-box"></div>
+
+<!-- NIVELES BASE -->
+<div class="sec-title">Precios base</div>
+<div class="niveles-grid">
+  <div class="nv" id="nv1">
+    <div class="nv-badge">Mayoreo — 1 pieza</div>
+    <div class="nv-precio" id="nv1-precio">$0</div>
+    <div class="nv-sub">desde 1 pieza</div>
+    <div class="nv-condicion" style="background:rgba(124,58,237,0.08);color:var(--lila)">Sin mínimo</div>
+  </div>
+  <div class="nv" id="nv2">
+    <div class="nv-badge">Mayoreo Especial</div>
+    <div class="nv-precio" id="nv2-precio">$0</div>
+    <div class="nv-sub">compras mayores a $800</div>
+    <div class="nv-condicion" style="background:rgba(176,125,26,0.1);color:var(--goldd)" id="nv2-estado">Necesitas $800</div>
+  </div>
+</div>
+
+<!-- DESCUENTOS EXTRA -->
+<div class="sec-title">Descuentos extra por cantidad</div>
+<div class="desc-grid">
+  <div class="dc" id="dc1">
+    <div class="dc-desde">Desde lista</div>
+    <div class="dc-monto">$1,000</div>
+    <div class="dc-pct">10%</div>
+    <div class="dc-pct-label">descuento</div>
+    <div class="dc-precio" id="dp1">$0</div>
+    <div class="dc-sub">por pieza</div>
+    <div style="margin-top:6px;padding:3px 6px;background:rgba(4,120,87,0.1);border-radius:4px;font-size:10px;color:var(--green);font-weight:600">Pagas $<span id="pp1">900</span></div>
+  </div>
+  <div class="dc" id="dc2">
+    <div class="dc-desde">Desde lista</div>
+    <div class="dc-monto">$2,700</div>
+    <div class="dc-pct">20%</div>
+    <div class="dc-pct-label">descuento</div>
+    <div class="dc-precio" id="dp2">$0</div>
+    <div class="dc-sub">por pieza</div>
+    <div style="margin-top:6px;padding:3px 6px;background:rgba(4,120,87,0.1);border-radius:4px;font-size:10px;color:var(--green);font-weight:600">Pagas $<span id="pp2">2,160</span></div>
+  </div>
+  <div class="dc" id="dc3">
+    <div class="dc-desde">Desde lista</div>
+    <div class="dc-monto">$4,000</div>
+    <div class="dc-pct">30%</div>
+    <div class="dc-pct-label">descuento</div>
+    <div class="dc-precio" id="dp3">$0</div>
+    <div class="dc-sub">por pieza</div>
+    <div style="margin-top:6px;padding:3px 6px;background:rgba(4,120,87,0.1);border-radius:4px;font-size:10px;color:var(--green);font-weight:600">Pagas $<span id="pp3">2,800</span></div>
+  </div>
+  <div class="dc" id="dc4">
+    <div class="dc-desde">Desde lista</div>
+    <div class="dc-monto">$10,000</div>
+    <div class="dc-pct">40%</div>
+    <div class="dc-pct-label">descuento</div>
+    <div class="dc-precio" id="dp4">$0</div>
+    <div class="dc-sub">por pieza</div>
+    <div style="margin-top:6px;padding:3px 6px;background:rgba(4,120,87,0.1);border-radius:4px;font-size:10px;color:var(--green);font-weight:600">Pagas $<span id="pp4">6,000</span></div>
+  </div>
+</div>
+
+<!-- DETALLE -->
+<div class="sec-title">Tu compra en detalle</div>
+<div class="detalle-box">
+  <div class="det-row"><span class="det-label">Producto</span><span class="det-val lila" id="det-prod">—</span></div>
+  <div class="det-row"><span class="det-label">Tu inversión</span><span class="det-val gold" id="det-inv">$0</span></div>
+  <div class="det-row"><span class="det-label">Precio por pieza</span><span class="det-val gold" id="det-precio">$0</span></div>
+  <div class="det-row"><span class="det-label">Descuento aplicado</span><span class="det-val green" id="det-desc">Ninguno</span></div>
+  <div class="det-row"><span class="det-label">Lo vendes en</span><span class="det-val" id="det-venta">$0</span></div>
+  <div class="det-row"><span class="det-label">Ganas por pieza</span><span class="det-val green" id="det-gan">$0</span></div>
+</div>
+
+</div>
+<script>
+const PRODS = {
+  aretes_vip:      {n:'Aretes VIP',       com:240, m1:110, m2:89  },
+  aretes:          {n:'Aretes',           com:180, m1:89,  m2:69  },
+  pulseras:        {n:'Pulseras',         com:280, m1:169, m2:129 },
+  pulseras_vip:    {n:'Pulseras VIP',     com:420, m1:220, m2:177 },
+  pulseras_basicas:{n:'Pulseras Básicas', com:200, m1:99,  m2:81  },
+  juegos:          {n:'Juegos',           com:280, m1:169, m2:129 },
+  juegos_top:      {n:'Juegos Top',       com:500, m1:250, m2:212 },
+  juegos_vip:      {n:'Juegos VIP',       com:420, m1:220, m2:177 },
+  anillos:         {n:'Anillos',          com:250, m1:139, m2:118 },
+  anillos_vip:     {n:'Anillos VIP',      com:390, m1:220, m2:177 },
+  cadenas:         {n:'Cadenas H&M',      com:280, m1:169, m2:129 },
+  tobilleras:      {n:'Tobilleras',       com:280, m1:169, m2:129 },
+  brazaletes_top:  {n:'Brazaletes Top',   com:500, m1:250, m2:212 },
+  letras:          {n:'Letras',           com:200, m1:99,  m2:81  },
+};
+
+function fmt(n){return '$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtR(n){return '$'+(Math.round(n*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+function actualizar(){
+  const prod = PRODS[document.getElementById('producto').value];
+  const inv = parseFloat(document.getElementById('inversion').value)||0;
+
+  document.getElementById('nv1-precio').textContent = fmt(prod.m1);
+  document.getElementById('nv2-precio').textContent = fmt(prod.m2);
+
+  const nv2estado = document.getElementById('nv2-estado');
+  const nv2 = document.getElementById('nv2');
+  if(inv >= 800){
+    nv2estado.textContent = '✓ Activo';
+    nv2estado.style.background = 'rgba(4,120,87,0.12)';
+    nv2estado.style.color = 'var(--green)';
+    nv2.classList.add('activo-n');
+  } else {
+    nv2estado.textContent = 'Necesitas $'+fmt(800-inv).replace('$','');
+    nv2estado.style.background = 'rgba(176,125,26,0.1)';
+    nv2estado.style.color = 'var(--goldd)';
+    nv2.classList.remove('activo-n');
+  }
+
+  const base = inv >= 800 ? prod.m2 : prod.m1;
+
+  const d = [0.10, 0.20, 0.30, 0.40];
+  const montos = [1000, 2700, 4000, 10000];
+  const ids = ['dp1','dp2','dp3','dp4'];
+  const ppIds = ['pp1','pp2','pp3','pp4'];
+  const dcIds = ['dc1','dc2','dc3','dc4'];
+  d.forEach((pct,i)=>{
+    const precio = base*(1-pct);
+    document.getElementById(ids[i]).textContent = fmtR(precio);
+    const pagas = montos[i] * (1-pct);
+    const ppEl = document.getElementById(ppIds[i]);
+    if(ppEl) ppEl.textContent = pagas.toLocaleString('es-MX');
+    const dc = document.getElementById(dcIds[i]);
+    if(inv >= montos[i]*(1-pct)){
+      dc.classList.add('activo-d');
+      dc.style.borderColor = 'var(--green)';
+      dc.style.background = 'rgba(4,120,87,0.06)';
+    } else {
+      dc.classList.remove('activo-d');
+      dc.style.borderColor = 'var(--border)';
+      dc.style.background = 'var(--card)';
+    }
+  });
+
+  let descPct = 0, descLabel = 'Ninguno';
+  if(inv >= 10000){ descPct=0.40; descLabel='40% extra'; }
+  else if(inv >= 4000){ descPct=0.30; descLabel='30% extra'; }
+  else if(inv >= 2700){ descPct=0.20; descLabel='20% extra'; }
+  else if(inv >= 1000){ descPct=0.10; descLabel='10% extra'; }
+
+  const precioPieza = base*(1-descPct);
+
+  const pagasEl = document.getElementById('pagas-real');
+  const pagasDescEl = document.getElementById('pagas-desc-label');
+  if(pagasEl){
+    const pagasReal = inv * (1 - descPct);
+    pagasEl.textContent = fmt(pagasReal);
+    pagasDescEl.textContent = descPct>0 ? `Ahorras ${fmt(inv - pagasReal)} con ${(descPct*100).toFixed(0)}% desc.` : inv>=800 ? 'Mayoreo especial activo' : 'Sin descuento extra';
+  }
+
+  const hero = document.getElementById('precio-hero');
+  let heroColor, heroBorder;
+  if(descPct >= 0.40){ heroColor='var(--premiumd)'; heroBorder='rgba(218,165,32,0.45)'; }
+  else if(descPct >= 0.30){ heroColor='var(--green)'; heroBorder='rgba(4,120,87,0.35)'; }
+  else if(descPct >= 0.20){ heroColor='var(--goldd)'; heroBorder='rgba(217,119,6,0.35)'; }
+  else if(descPct >= 0.10){ heroColor='#5B21B6'; heroBorder='rgba(91,33,182,0.35)'; }
+  else if(inv >= 800){ heroColor='var(--lila)'; heroBorder='rgba(124,58,237,0.3)'; }
+  else { heroColor='var(--muted)'; heroBorder='var(--border)'; }
+
+  document.getElementById('ph-label').textContent = descPct>0 ? `Con ${descLabel} — tu precio es` : inv>=800 ? 'Mayoreo especial — tu precio es' : 'Mayoreo — tu precio es';
+  document.getElementById('ph-label').style.color = heroColor;
+  document.getElementById('ph-precio').textContent = fmtR(precioPieza);
+  document.getElementById('ph-precio').style.color = heroColor;
+  hero.style.borderColor = heroBorder;
+
+  document.getElementById('ph-sub').textContent = `por ${prod.n} · inversión de ${fmt(inv)}`;
+
+  const falta = document.getElementById('falta-box');
+  if(inv < 800){
+    falta.style.display='block';
+    falta.className='falta-box';
+    falta.innerHTML=`<strong>💡 Tip:</strong> Con $${(800-inv).toLocaleString('es-MX')} más llegas al <strong>Mayoreo Especial</strong> y tus ${prod.n} bajan de ${fmt(prod.m1)} a <strong>${fmt(prod.m2)}</strong> c/u.`;
+  } else if(inv < 1000){
+    falta.style.display='block';
+    falta.className='falta-box';
+    falta.innerHTML=`<strong>💡 Tip:</strong> Con $${(1000-inv).toLocaleString('es-MX')} más llegas al <strong>10% de descuento extra</strong> y tus ${prod.n} quedan en <strong>${fmtR(prod.m2*0.9)}</strong> c/u.`;
+  } else if(inv < 2700){
+    falta.style.display='block';
+    falta.className='falta-box';
+    falta.innerHTML=`<strong>💡 Tip:</strong> Con $${(2700-inv).toLocaleString('es-MX')} más llegas al <strong>20% de descuento</strong> y bajan a <strong>${fmtR(prod.m2*0.8)}</strong> c/u.`;
+  } else if(inv < 4000){
+    falta.style.display='block';
+    falta.className='falta-box green-box';
+    falta.innerHTML=`<strong>🔥 ¡Casi!</strong> Con $${(4000-inv).toLocaleString('es-MX')} más llegas al <strong>30% de descuento</strong> y bajan a <strong>${fmtR(prod.m2*0.7)}</strong> c/u.`;
+  } else if(inv < 10000){
+    falta.style.display='block';
+    falta.className='falta-box green-box';
+    falta.innerHTML=`<strong>🔥 ¡Increíble nivel!</strong> Con $${(10000-inv).toLocaleString('es-MX')} más llegas al máximo — <strong>40% de descuento</strong> — ${fmtR(prod.m2*0.6)} c/u.`;
+  } else {
+    falta.style.display='block';
+    falta.className='falta-box green-box';
+    falta.innerHTML=`<strong>🏆 ¡Nivel máximo!</strong> Tienes el mejor precio posible — <strong>40% de descuento</strong> sobre el mayoreo especial.`;
+  }
+
+  document.getElementById('det-prod').textContent = prod.n;
+  document.getElementById('det-inv').textContent = fmt(inv);
+  document.getElementById('det-precio').textContent = fmtR(precioPieza);
+  document.getElementById('det-desc').textContent = descPct>0 ? descLabel : inv>=800 ? 'Mayoreo especial' : 'Mayoreo normal';
+  document.getElementById('det-venta').textContent = fmt(prod.com)+' (precio comercial)';
+  document.getElementById('det-gan').textContent = fmtR(prod.com - precioPieza)+' por pieza';
+}
+
+actualizar();
+</script>
+</body>
+</html>
